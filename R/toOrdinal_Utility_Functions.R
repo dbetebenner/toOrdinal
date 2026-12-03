@@ -83,8 +83,7 @@ function(cardinal_number,
 				stop("Language logic not implemented.")
 			},
 			"TURKISH" = {
-				word <- get_turkish_number_word(cardinal_number)
-			    return(paste0(word, turkish_ordinal_suffix(word)))
+				return(turkish_ordinal_word(get_turkish_number_word(cardinal_number)))
 			},
 			stop("Language logic not implemented.")
 		) ### END switch
@@ -136,7 +135,7 @@ function(
   return(result)
 } ### END strTail
 
-# Function to get Turkish word for number
+# Function to get Turkish word for number (1 to 999)
 get_turkish_number_word <- function(number) {
 	turkish_number_words <- c(
 		"1" = "bir", "2" = "iki", "3" = "\u00FC\u00E7", "4" = "d\u00F6rt", "5" = "be\u015F",
@@ -147,29 +146,29 @@ get_turkish_number_word <- function(number) {
 		"500" = "be\u015F y\u00FCz", "600" = "alt\u0131 y\u00FCz", "700" = "yedi y\u00FCz",
 		"800" = "sekiz y\u00FCz", "900" = "dokuz y\u00FCz"
 	)
-  
-  if (number %in% as.numeric(names(turkish_number_words))) {
-    return(turkish_number_words[as.character(number)])
-  } else if (number < 1000) {
-    hundreds <- as.character(floor(number / 100) * 100)
-    remainder <- number %% 100
-    if (remainder == 0) {
-      return(turkish_number_words[hundreds])
-    } else {
-      return(paste(turkish_number_words[hundreds], get_turkish_number_word(remainder)))
-    }
-  } else {
-    stop("Numbers above 999 are not currently supported.")
-  }
+
+	if (number < 1) stop("Turkish ordinal words start at 1.", call. = FALSE)
+	if (number > 999) stop("Numbers above 999 are not currently supported.", call. = FALSE)
+
+	key <- as.character(number)
+	if (key %in% names(turkish_number_words)) return(unname(turkish_number_words[key]))
+
+	# Not in the table: the hundreds (or the tens) word, then the word for what is left
+	unit <- if (number >= 100) 100 else 10
+	leading <- as.character(floor(number / unit) * unit)
+	return(paste(unname(turkish_number_words[leading]), get_turkish_number_word(number %% unit)))
 } ### END get_turkish_number_word
 
-# Turkish ordinal suffix logic
-`turkish_ordinal_suffix` <- 
+# Turkish ordinal word from a cardinal word: the suffix follows vowel harmony on the word's last
+# vowel (-inci, -\u0131nc\u0131, -uncu, -\u00FCnc\u00FC), drops its own first vowel after a word ending
+# in a vowel (iki -> ikinci, alt\u0131 -> alt\u0131nc\u0131), and d\u00F6rt softens to d\u00F6rd (d\u00F6rd\u00FCnc\u00FC).
+`turkish_ordinal_word` <-
 function(
 	word) {
 
 	vowels <- c("a", "\u0131", "o", "u", "e", "i", "\u00F6", "\u00FC")
-    last_vowel <- tail(unlist(strsplit(word, ""))[unlist(strsplit(word, "")) %in% vowels], 1)
+	chars <- unlist(strsplit(word, ""))
+	last_vowel <- tail(chars[chars %in% vowels], 1)
 
 	if (last_vowel %in% c("a", "\u0131")) {
 		suffix <- "\u0131nc\u0131"
@@ -177,9 +176,12 @@ function(
 		suffix <- "uncu"
 	} else if (last_vowel %in% c("e", "i")) {
 		suffix <- "inci"
-	} else if (last_vowel %in% c("\u00F6", "\u00FC")) {
+	} else {
 		suffix <- "\u00FCnc\u00FC"
 	}
 
-    return(suffix)
-  } ### END turkish_ordinal_suffix
+	if (tail(chars, 1) %in% vowels) suffix <- substring(suffix, 2)
+	word <- sub("d\u00F6rt$", "d\u00F6rd", word)
+
+	return(paste0(word, suffix))
+} ### END turkish_ordinal_word
