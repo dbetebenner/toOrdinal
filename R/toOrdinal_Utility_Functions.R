@@ -41,7 +41,7 @@ function(cardinal_number,
 			"GERMAN_ALT" = ".",
 			"SPANISH" = {
 				last <- strTail(as.character(cardinal_number), 1)
-				if (last %in% c("1", "3")) ".er" else "..\u00BA"
+				if (last %in% c("1", "3")) ".er" else ".\u00BA"
 			},
 			"SWEDISH" = {
 				tmp_1char <- strTail(as.character(cardinal_number), 1)
