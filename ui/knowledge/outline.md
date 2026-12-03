@@ -39,9 +39,9 @@ question is enough.
 - Ordinal words exist for Turkish only. Is the plan to add them for other languages, or to keep them a Turkish feature?
 
 **5. Assumptions and limits**
-- Of the behaviours under "Observed" in the code map (Turkish words from 11 on, the doubled vowel in some Turkish words,
-  `..º` in Spanish, `toOrdinalDate()` with no date returning an empty list, dates only in English), which are known,
-  which are bugs to fix upstream, and which should the page simply state?
+- The code map's "Observed" table lists what the code does that a reader may not expect: Spanish `.er` for 11 and 13,
+  the feminine French `1re`, German `ste` from 20, dates only in English. Which are deliberate, and which should the
+  page simply state as limits? (The three bugs it first listed were fixed in #13.)
 - The startup message makes two network calls when the package is attached interactively. Should the page say so?
 
 **6. History**
